@@ -49,7 +49,7 @@ static GBitmap *create_map_bitmap(int w) {
     GColor *palette = malloc(sizeof(GColor) * 4);
     if (!palette) return NULL;
     // バックライトが消えても見えるよう、海岸線と斜面は明るめの色にする
-    palette[0] = GColorOxfordBlue;    // 海・湖
+    palette[0] = GColorDukeBlue;      // 海・湖
     palette[1] = GColorPictonBlue;    // 海岸線
     palette[2] = GColorBlack;         // 陸
     palette[3] = GColorTiffanyBlue;   // 日なた側の斜面
