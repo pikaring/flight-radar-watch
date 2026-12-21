@@ -5,7 +5,7 @@ var TEST_POS = null;
 
 var MAP_CHUNK_SIZE = 1000;
 var MAP_MOVE_KM = 1.5;      // これ以上動いたら地形を作り直す
-var STORE_KEY = 'terrain-v1';
+var STORE_KEY = 'terrain-v2';  // 画像の作り方を変えたら番号を上げる
 
 // --- 天気コード変換 ---
 function getCondition(code) {

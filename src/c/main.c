@@ -23,7 +23,7 @@ static char s_day_label[8];
 
 static GBitmap *s_bitmap_green, *s_bitmap_red;
 
-// 地形: スマホから届く 2bit パレット画像（0 = 海、1 = 影、2 = 平地、3 = 日なた）
+// 地形: スマホから届く 2bit パレット画像（0 = 海、1 = 海岸線、2 = 陸、3 = 日なた側の斜面）
 static GBitmap *s_map;
 static int s_map_w;
 static bool s_map_ready;
@@ -48,10 +48,11 @@ static void update_labels(struct tm *tick_time) {
 static GBitmap *create_map_bitmap(int w) {
     GColor *palette = malloc(sizeof(GColor) * 4);
     if (!palette) return NULL;
+    // バックライトが消えても見えるよう、海岸線と斜面は明るめの色にする
     palette[0] = GColorOxfordBlue;    // 海・湖
-    palette[1] = GColorBlack;         // 影
-    palette[2] = GColorBlack;         // 平地
-    palette[3] = GColorMidnightGreen; // 日なた側の斜面
+    palette[1] = GColorPictonBlue;    // 海岸線
+    palette[2] = GColorBlack;         // 陸
+    palette[3] = GColorTiffanyBlue;   // 日なた側の斜面
     GBitmap *bmp = gbitmap_create_blank_with_palette(GSize(w, w), GBitmapFormat2BitPalette, palette, true);
     if (!bmp) free(palette);
     return bmp;

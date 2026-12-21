@@ -1,8 +1,10 @@
 // 国土地理院の標高タイル（テキスト版）から、現在地まわりの陰影起伏図を作る。
-// 出力は 2bit パレット画像（0 = 海、1 = 影、2 = 平地、3 = 日なた）を詰めた配列。
+// 出力は 2bit パレット画像（0 = 海、1 = 海岸線、2 = 陸、3 = 日なた側の斜面）を詰めた配列。
+// バックライトが消えても形がわかるよう、海岸線と斜面だけを明るい色にする。
 
 var Z = 10;                 // 1 タイル = 256 x 256 点、1 点は約 150 m × cos(緯度)
 var EXAGGERATION = 2;       // 起伏の強調
+var PAD = 2;                // 画面の外側に余分に読む点数（斜面と海岸線の計算用）
 var cache = {};             // 'z/x/y' -> Float32Array（海や欠測は NaN）。null は取得できなかったタイル
 var cacheKeys = [];
 var CACHE_MAX = 12;
@@ -52,8 +54,8 @@ function fetchTile(get, tx, ty, cb) {
 // cb(err, bytes, info)。日本の外などで標高が1点も取れなければ err を返す。
 function build(get, lat, lon, size, cb) {
   var c = worldPixel(lat, lon);
-  var x0 = Math.floor(c.x - size / 2) - 1, y0 = Math.floor(c.y - size / 2) - 1;
-  var x1 = x0 + size + 2, y1 = y0 + size + 2;
+  var x0 = Math.floor(c.x - size / 2) - PAD, y0 = Math.floor(c.y - size / 2) - PAD;
+  var x1 = x0 + size + 2 * PAD, y1 = y0 + size + 2 * PAD;
   var tx0 = Math.floor(x0 / 256), ty0 = Math.floor(y0 / 256);
   var tx1 = Math.floor((x1 - 1) / 256), ty1 = Math.floor((y1 - 1) / 256);
   var need = [];
@@ -73,8 +75,18 @@ function build(get, lat, lon, size, cb) {
   });
 }
 
+// 2 点以内に陸があれば海岸線（太さ約 2 px）
+function nearLand(elev, o, w) {
+  for (var dy = -2; dy <= 2; dy++) {
+    for (var dx = -2; dx <= 2; dx++) {
+      if (dx * dx + dy * dy <= 5 && !isNaN(elev[o + dy * w + dx])) { return true; }
+    }
+  }
+  return false;
+}
+
 function render(tiles, x0, y0, size, lat) {
-  var w = size + 2;
+  var w = size + 2 * PAD;
   var elev = new Float32Array(w * w);
   for (var y = 0; y < w; y++) {
     var gy = y0 + y, ty = Math.floor(gy / 256), py = gy - ty * 256;
@@ -92,10 +104,10 @@ function render(tiles, x0, y0, size, lat) {
   for (var i = 0; i < bytes.length; i++) { bytes[i] = 0; }
   for (y = 0; y < size; y++) {
     for (x = 0; x < size; x++) {
-      var o = (y + 1) * w + (x + 1);
+      var o = (y + PAD) * w + (x + PAD);
       var e = elev[o], v;
       if (isNaN(e)) {
-        v = 0;
+        v = nearLand(elev, o, w) ? 1 : 0;
       } else {
         var l = elev[o - 1], r = elev[o + 1], u = elev[o - w], d = elev[o + w];
         if (isNaN(l)) { l = e; }
@@ -105,7 +117,7 @@ function render(tiles, x0, y0, size, lat) {
         var dx = (r - l) * k, dy = (d - u) * k;
         // 北西からの光。平らなら 0.707
         var shade = (dx * 0.5 + dy * 0.5 + 0.7071) / Math.sqrt(dx * dx + dy * dy + 1);
-        v = shade < 0.62 ? 1 : shade > 0.77 ? 3 : 2;
+        v = shade > 0.77 ? 3 : 2;
       }
       bytes[y * stride + (x >> 2)] |= v << (6 - 2 * (x & 3));
     }
