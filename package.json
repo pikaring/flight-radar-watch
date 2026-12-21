@@ -1,0 +1,24 @@
+{
+  "name": "flight-radar",
+  "author": "pikaring",
+  "version": "1.13.0",
+  "keywords": ["pebble-app"],
+  "private": true,
+  "dependencies": {},
+  "pebble": {
+    "displayName": "FLIGHT RADAR",
+    "uuid": "c98dbaf0-235e-4deb-9da8-13ef9c574b24",
+    "sdkVersion": "3",
+    "enableMultiJS": true,
+    "targetPlatforms": ["basalt", "chalk", "emery", "gabbro"],
+    "capabilities": ["location"],
+    "watchapp": { "watchface": true },
+    "messageKeys": ["WEATHER_STR", "LAT_STR", "LON_STR", "REQUEST_UPDATE", "MAP_W", "MAP_OFFSET", "MAP_CHUNK"],
+    "resources": {
+      "media": [
+        { "type": "bitmap", "file": "images/IMAGE_GREEN.png", "name": "IMAGE_GREEN" },
+        { "type": "bitmap", "file": "images/IMAGE_RED.png", "name": "IMAGE_RED" }
+      ]
+    }
+  }
+}
